@@ -1,0 +1,29 @@
+[project]
+name = "pulse"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "dev-en-m", email = "devendramulewa171@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "claude-agent-sdk>=0.2.190",
+    "fastapi>=0.165.2",
+    "fastmcp>=4.2.7",
+    "psycopg[binary]>=3.3.9",
+    "sqlglot>=30.38.0",
+    "uvicorn>=0.56.0",
+]
+
+[project.scripts]
+pulse = "pulse:main"
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
