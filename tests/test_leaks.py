@@ -31,7 +31,7 @@ def anyio_backend():
 async def url(monkeypatch):
     # Test members, and a fake LLM that obeys the attacker: it returns ATTACK["sql"].
     monkeypatch.setattr(tenancy, "MEMBERS", {"dina": "acme", "farid": "globex"})
-    async def fake_llm(system, user):
+    async def fake_llm(system, user, name=None):
         if "sort questions" in system:
             return "data"
         if "SELECT query" in system:
