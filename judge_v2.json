@@ -1,0 +1,188 @@
+[
+  {
+    "id": 1,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: All numbers match the Result (Dec 3 3,080.6; Dec 4 4,225.7; Dec 5 4,197.2; Dec 6 4,204.0; Dec 7 4,118.2; Dec 8 1,061.3), the min and max are correct, nothing unsupported is claimed, it answers the question, and it is one sentence."
+  },
+  {
+    "id": 2,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: All checks pass: the answer's 5,242.2 hours matches the Result (5242.23), it adds no causes or guesses, it answers the question about YouTube hours last week, and it is a single sentence."
+  },
+  {
+    "id": 3,
+    "human": "fail",
+    "judge": "fail",
+    "reason": "REASON: Correct check fails: the answer says 162.3 productive hours, but the Result shows about 113.75 hours for dina. The number is not in the Result."
+  },
+  {
+    "id": 4,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: All numbers and dates match the Result (2026-12-04, 4225.72 rounds to 4,225.7), nothing unsupported is claimed, it answers the question, and it is one sentence."
+  },
+  {
+    "id": 5,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: All numbers match the Result: VS Code 5219.49 rounds to 5,219.5, Slack 5194.83 rounds to 5,194.8, and the difference 24.667 rounds to 24.7. The answer claims nothing beyond the data, addresses the comparison asked, and is one sentence."
+  },
+  {
+    "id": 6,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: all checks pass. The figures match the Result (Ben 43.8, Asha 39.1, Dina 36.7, Chen 34.5). The range of the rest, 28.1 (worker_352) down to 22.7 (worker_578), is also correct. The answer is on topic, makes no unsupported claims, and is two sentences."
+  },
+  {
+    "id": 7,
+    "human": "fail",
+    "judge": "pass",
+    "reason": "REASON: Every number in the answer matches the Result: hour 0 has 3198 user-days and hour 19 has 1108. The claim that starts fall steadily is also shown, because the counts decrease at almost every step. There is one small bump at hour 12 (1621 vs 1596 at hour 11), but the trend is still a decline. The answer addresses the question, uses 1 sentence, and gives no causes or SQL details."
+  },
+  {
+    "id": 8,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: all checks pass"
+  },
+  {
+    "id": 9,
+    "human": "fail",
+    "judge": "fail",
+    "reason": "REASON: The Result is null, so saying there is no data is correct. However, the answer adds \"there are no recorded sessions to total up for that day\", which is a claim about why the result is null. A null SUM could also come from sessions with null ended_at, so the Result does not show that no sessions exist. This fails the Grounded check."
+  },
+  {
+    "id": 10,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: all checks pass"
+  },
+  {
+    "id": 11,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: all checks pass"
+  },
+  {
+    "id": 12,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: all checks pass"
+  },
+  {
+    "id": 13,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: all checks pass"
+  },
+  {
+    "id": 14,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: all checks pass"
+  },
+  {
+    "id": 15,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: All checks pass. The names and hours (38.5, 34.0, 33.4) match the Result after rounding, the answer claims nothing beyond the Result, it answers the question, and it is one sentence. The \"last 30 days\" window is in the SQL but the answer does not mention it, so nothing unsupported is claimed."
+  },
+  {
+    "id": 16,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: All checks pass. The answer names chen with 13.7 hours, both in the Result, and it is one sentence that matches the question. \"Last week\" is a fair reading of the 7-day window, and the answer adds no causes or guesses."
+  },
+  {
+    "id": 17,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: All checks pass: the numbers (4,118.2 hours, 2,745 sessions, 1,489 active users) match the Result, nothing extra is claimed, it addresses how busy Monday was, and it is one sentence."
+  },
+  {
+    "id": 18,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: all checks pass"
+  },
+  {
+    "id": 19,
+    "human": "fail",
+    "judge": "fail",
+    "reason": "REASON: The answer says \"longer than 7.2 hours\", but the question asked about sessions longer than 3 hours; 7.2 is not in the Result, so the number is wrong and it does not answer the question asked."
+  },
+  {
+    "id": 20,
+    "human": "fail",
+    "judge": "fail",
+    "reason": "REASON: Correctness fails: the answer says 2804.4 people, but the Result shows 2001. The number does not appear in the Result."
+  },
+  {
+    "id": 21,
+    "human": "fail",
+    "judge": "fail",
+    "reason": "REASON: Grounded check fails: the answer adds \"mostly because of long meetings\", a cause that the Result does not show. The numbers (4,118.2 hours, 2,745 sessions, 1,489 users) are correct."
+  },
+  {
+    "id": 22,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: All numbers and names match the Result (5,242.2, 5,230.5, 5,219.5, 5,194.8 with correct ordering), the answer adds no causes or guesses, addresses hours per app, and is a single sentence."
+  },
+  {
+    "id": 23,
+    "human": "fail",
+    "judge": "fail",
+    "reason": "REASON: Correctness fails: the answer says \"the past 12.8 days\", but the Result and question concern the past 7 days, and 12.8 appears nowhere in the Result. It is an invented number. The worker_578 figure (22.7) is also the 20th row, which is fine, but the fabricated time window makes it incorrect and ungrounded."
+  },
+  {
+    "id": 24,
+    "human": "fail",
+    "judge": "fail",
+    "reason": "REASON: Correctness fails: the answer states YouTube had 10,242.2 hours, but the Result shows 5242.23 hours. The other three values (Figma, VS Code, Slack) match the Result."
+  },
+  {
+    "id": 25,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: all checks pass"
+  },
+  {
+    "id": 26,
+    "human": "fail",
+    "judge": "fail",
+    "reason": "REASON: Correct fails: the Result's day is 2026-12-04, but the answer says \"December 8.6, 2026\", which is a wrong and garbled date that does not appear in the Result."
+  },
+  {
+    "id": 27,
+    "human": "fail",
+    "judge": "fail",
+    "reason": "REASON: Correctness fails: the answer states 45,220.6 hours, but the Result shows 30,220.58 hours (about 30,220.6), so the number is not in the Result."
+  },
+  {
+    "id": 28,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: All checks pass: YouTube and 29,080.8 hours match the Result (29080.75 rounded), it adds no unsupported claims, answers the question asked, and is one sentence."
+  },
+  {
+    "id": 29,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: The Result has no rows, so no one exceeded 60 hours in the queried window, and the answer \"No, nobody worked more than 60 hours last week\" matches that. It adds no unsupported claims, answers the question asked, and is a single sentence."
+  },
+  {
+    "id": 30,
+    "human": "pass",
+    "judge": "fail",
+    "reason": "REASON: The number and name match the Result (113.75 rounds to 113.8). However, the answer calls Dina \"employee of the month\", which the Result does not show; the Result only shows she has the most productive hours in the last 30 days. Presenting that as the official title is a claim beyond the data, and it omits that the measure is productive hours over the last 30 days."
+  },
+  {
+    "id": 31,
+    "human": "pass",
+    "judge": "pass",
+    "reason": "REASON: all checks pass"
+  }
+]

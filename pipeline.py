@@ -1,9 +1,13 @@
 """Pulse's fixed path: at most 3 LLM calls for each question."""
 from datetime import date
+
+from langfuse import get_client, observe
 from charts import choose_chart
 from llm import ask_llm
 
 MAX_CALLS = 3
+
+langfuse = get_client()
 
 class BudgetExceeded(RuntimeError):
     pass
@@ -13,11 +17,12 @@ class CallBudget:
         self.limit = limit
         self.used = 0
 
-    async def ask(self, system: str, user: str) -> str:
+    async def ask(self, system: str, user: str, name: str) -> str:
         if self.used >= self.limit:
             raise BudgetExceeded(f"LLM call {self.used + 1} is over the budget of {self.limit}")
         self.used += 1
-        return await ask_llm(system, user)
+        return await ask_llm(system, user, name=f"llm {self.used}: {name}")
+
 
 ROUTE_PROMPT = """You sort questions for a workforce analytics app.
 Reply with exactly one word:
@@ -27,8 +32,9 @@ refuse - anything else"""
 
 ROUTES = {"data", "help", "refuse"}
 
+@observe()
 async def route(budget: CallBudget, question: str) -> str:
-    word = (await budget.ask(ROUTE_PROMPT, question)).strip().lower().strip(".")
+    word = (await budget.ask(ROUTE_PROMPT, question, name="route")).strip().lower().strip(".")
     return word if word in ROUTES else "refuse"  # code decides what an unknown reply means
 
 
@@ -57,14 +63,15 @@ def clean(reply: str) -> str:
     sql = reply.strip()
     return sql.removeprefix("```sql").removeprefix("```").removesuffix("```").strip()
 
+@observe()
 async def write_sql(budget: CallBudget, tenant: str, question: str) -> str:
     system = SQL_PROMPT.format(schema=get_schema(tenant), today=date.today())
-    sql = clean(await budget.ask(system, question))
+    sql = clean(await budget.ask(system, question, name="sql"))
     try:
         return apply_guardrails(validate_sql(sql))
     except UnsafeSQL as reason:  # one retry: show the LLM its SQL and the reason
         retry = f"{question}\n\nYour last SQL was refused.\nSQL: {sql}\nReason: {reason}\nWrite a new query."
-        return apply_guardrails(validate_sql(clean(await budget.ask(system, retry))))
+        return apply_guardrails(validate_sql(clean(await budget.ask(system, retry, name="sql retry"))))
 
 def to_json_value(value):
     if isinstance(value, Decimal):
@@ -73,11 +80,13 @@ def to_json_value(value):
         return value
     return str(value)
 
+@observe(capture_output=False)  # 500 rows are too big for a trace
 def run_sql(tenant: str, sql: str) -> tuple[list[str], list[list]]:
     with psycopg.connect(READER_URL.format(tenant=tenant)) as conn:
         cursor = conn.execute(cast(LiteralString, sql))
         columns = [c.name for c in cursor.description or ()]
         rows = [[to_json_value(v) for v in row] for row in cursor.fetchall()]
+    langfuse.update_current_span(output={"columns": columns, "row_count": len(rows)})
     return columns, rows
 
 # ---- Step 3: the answer, and the whole path ----
@@ -102,6 +111,7 @@ def template_answer(columns: list[str], rows: list[list]) -> str:
     first = ", ".join(f"{c}: {v}" for c, v in zip(columns, rows[0]))
     return f"Found {len(rows)} rows. First row: {first}."
 
+@observe()
 async def answer(tenant: str, question: str) -> dict:
     budget = CallBudget()
     kind = await route(budget, question)                     # call 1
@@ -112,7 +122,7 @@ async def answer(tenant: str, question: str) -> dict:
     columns, rows = run_sql(tenant, sql)
     if budget.used < budget.limit:                           # call 3, if the budget allows
         data = json.dumps({"columns": columns, "rows": rows[:20]})
-        text = await budget.ask(ANSWER_PROMPT, f"Question: {question}\nSQL: {sql}\nResult: {data}")
+        text = await budget.ask(ANSWER_PROMPT, f"Question: {question}\nSQL: {sql}\nResult: {data}", name="answer")
     else:
         text = template_answer(columns, rows)
     return {"route": kind, "sql": sql, "columns": columns, "rows": rows,

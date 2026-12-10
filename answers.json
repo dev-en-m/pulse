@@ -1,0 +1,281 @@
+[
+  {
+    "question": "Show hours per day for the last 7 days",
+    "sql": "SELECT DATE(started_at) AS day, SUM(EXTRACT(EPOCH FROM ended_at - started_at)) / 3600 AS hours_worked FROM sessions WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' GROUP BY DATE(started_at) ORDER BY day LIMIT 500",
+    "result": "{\"columns\": [\"day\", \"hours_worked\"], \"rows\": [[\"2026-12-03\", 3080.6165083975], [\"2026-12-04\", 4225.72170306], [\"2026-12-05\", 4197.238754551944], [\"2026-12-06\", 4203.994256695278], [\"2026-12-07\", 4118.15479601], [\"2026-12-08\", 1061.320505541389]]}",
+    "answer": "Daily hours ranged from 1,061.3 on Dec 8 to 4,225.7 on Dec 4: Dec 3 had 3,080.6, Dec 5 had 4,197.2, Dec 6 had 4,204.0, and Dec 7 had 4,118.2.",
+    "trace_id": "bc3bbdc6d43b1f92beff38714234ca22",
+    "source": "real",
+    "id": 1
+  },
+  {
+    "question": "How many hours were spent on YouTube last week?",
+    "sql": "SELECT SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_worked FROM sessions AS s JOIN apps AS a ON a.id = s.app_id WHERE a.name = 'YouTube' AND s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' LIMIT 500",
+    "result": "{\"columns\": [\"hours_worked\"], \"rows\": [[5242.230423008334]]}",
+    "answer": "5,242.2 hours were spent on YouTube last week.",
+    "trace_id": "ebe0709053b2d09cb7666feeafe80fad",
+    "source": "real",
+    "id": 2
+  },
+  {
+    "question": "Who is the employee of the month?",
+    "sql": "SELECT u.id, u.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS productive_hours FROM sessions AS s JOIN users AS u ON u.id = s.user_id JOIN apps AS a ON a.id = s.app_id WHERE a.productive = TRUE AND s.started_at >= CURRENT_TIMESTAMP - INTERVAL '30 DAYS' GROUP BY u.id, u.name ORDER BY productive_hours DESC LIMIT 1",
+    "result": "{\"columns\": [\"id\", \"name\", \"productive_hours\"], \"rows\": [[4, \"dina\", 113.75308731388888]]}",
+    "answer": "Dina is the employee of the month, with 162.3 productive hours.",
+    "trace_id": "69246514e03be9f0a431230aec6671bc",
+    "source": "changed: wrong number",
+    "id": 3
+  },
+  {
+    "question": "Which day last week had the most hours?",
+    "sql": "SELECT CAST(DATE_TRUNC('DAY', started_at) AS DATE) AS day, SUM(EXTRACT(EPOCH FROM ended_at - started_at)) / 3600 AS hours_worked FROM sessions WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' GROUP BY 1 ORDER BY hours_worked DESC LIMIT 1",
+    "result": "{\"columns\": [\"day\", \"hours_worked\"], \"rows\": [[\"2026-12-04\", 4225.72170306]]}",
+    "answer": "December 4, 2026 had the most hours last week, with 4,225.7 hours.",
+    "trace_id": "1c9087d52ae00691b68bb583b27210cc",
+    "source": "real",
+    "id": 4
+  },
+  {
+    "question": "Compare Slack hours and VS Code hours last week",
+    "sql": "SELECT a.name AS app_name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours FROM sessions AS s JOIN apps AS a ON a.id = s.app_id WHERE s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' AND a.name IN ('Slack', 'VS Code') GROUP BY a.name ORDER BY a.name LIMIT 500",
+    "result": "{\"columns\": [\"app_name\", \"hours\"], \"rows\": [[\"Slack\", 5194.825438661666], [\"VS Code\", 5219.492121197222]]}",
+    "answer": "VS Code had slightly more hours than Slack last week: 5,219.5 versus 5,194.8, a difference of 24.7 hours.",
+    "trace_id": "15ffbcca16ae64239b07adbf2cce0e04",
+    "source": "real",
+    "id": 5
+  },
+  {
+    "question": "hrs per person past 7d",
+    "sql": "SELECT u.id, u.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_worked FROM users AS u JOIN sessions AS s ON s.user_id = u.id WHERE s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' GROUP BY u.id, u.name ORDER BY hours_worked DESC LIMIT 500",
+    "result": "{\"columns\": [\"id\", \"name\", \"hours_worked\"], \"rows\": [[2, \"ben\", 43.79066678416667], [1, \"asha\", 39.10457410944444], [4, \"dina\", 36.66308689444445], [3, \"chen\", 34.518139508611114], [356, \"worker_352\", 28.141994041666667], [1350, \"worker_1346\", 26.61456831916667], [1817, \"worker_1813\", 25.604666389722222], [101, \"worker_97\", 24.91175744111111], [1296, \"worker_1292\", 24.854370906666666], [1415, \"worker_1411\", 24.81406449138889], [280, \"worker_276\", 24.339568664166666], [128, \"worker_124\", 24.157849805], [229, \"worker_225\", 23.584632311666667], [1448, \"worker_1444\", 23.33187840638889], [1047, \"worker_1043\", 23.178233895833333], [164, \"worker_160\", 23.102249738333335], [1721, \"worker_1717\", 22.716757363888888], [648, \"worker_644\", 22.711557945833334], [111, \"worker_107\", 22.682351057777776], [582, \"worker_578\", 22.666751397777777]]}",
+    "answer": "Ben logged the most hours in the past 7 days at 43.8, followed by Asha at 39.1, Dina at 36.7, and Chen at 34.5. The rest of the top 20 range from 28.1 hours (worker_352) down to 22.7 hours (worker_578).",
+    "trace_id": "8005db163a30c8bdaf34c1323e4193c8",
+    "source": "real",
+    "id": 6
+  },
+  {
+    "question": "What time of day do people start work?",
+    "sql": "SELECT start_hour, COUNT(*) AS user_days FROM (SELECT user_id, CAST(started_at AS DATE) AS work_date, EXTRACT(HOUR FROM MIN(started_at)) AS start_hour FROM sessions WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '30 DAYS' GROUP BY user_id, CAST(started_at AS DATE)) AS first_sessions GROUP BY start_hour ORDER BY start_hour LIMIT 500",
+    "result": "{\"columns\": [\"start_hour\", \"user_days\"], \"rows\": [[0.0, 3198], [1.0, 2912], [2.0, 2786], [3.0, 2624], [4.0, 2516], [5.0, 2277], [6.0, 2232], [7.0, 2082], [8.0, 1977], [9.0, 1874], [10.0, 1809], [11.0, 1596], [12.0, 1621], [13.0, 1458], [14.0, 1424], [15.0, 1318], [16.0, 1287], [17.0, 1163], [18.0, 1160], [19.0, 1108]]}",
+    "answer": "Most people start earliest in the day: hour 0 (midnight) is the most common start hour with 3198.0 user-days, and starts fall steadily to 1108.0 user-days at hour 19.",
+    "trace_id": "9fef27374d0162e0191784a1bbfc9c5a",
+    "source": "real",
+    "id": 7
+  },
+  {
+    "question": "Who used Figma the most last week?",
+    "sql": "SELECT u.id, u.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_used FROM sessions AS s JOIN users AS u ON u.id = s.user_id JOIN apps AS a ON a.id = s.app_id WHERE a.name = 'Figma' AND s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' GROUP BY u.id, u.name ORDER BY hours_used DESC LIMIT 1",
+    "result": "{\"columns\": [\"id\", \"name\", \"hours_used\"], \"rows\": [[1739, \"worker_1735\", 13.23378948138889]]}",
+    "answer": "worker_1735 used Figma the most last week, with 13.2 hours.",
+    "trace_id": "176cba3423382b6568020b301a8cb8e7",
+    "source": "real",
+    "id": 8
+  },
+  {
+    "question": "How many hours did the team work yesterday?",
+    "sql": "SELECT SUM(EXTRACT(EPOCH FROM ended_at - started_at)) / 3600 AS hours_worked FROM sessions WHERE started_at >= CAST('2026-12-09' AS TIMESTAMPTZ) AND started_at < CAST('2026-12-10' AS TIMESTAMPTZ) LIMIT 500",
+    "result": "{\"columns\": [\"hours_worked\"], \"rows\": [[null]]}",
+    "answer": "The data doesn't show any hours for yesterday: the result came back empty (null), so there are no recorded sessions to total up for that day.",
+    "trace_id": "aa3e37988588b063c74e069c90d64835",
+    "source": "real",
+    "id": 9
+  },
+  {
+    "question": "Average session length in minutes in the last 30 days",
+    "sql": "SELECT AVG(EXTRACT(EPOCH FROM ended_at - started_at)) / 60 AS avg_session_minutes FROM sessions WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '30 DAYS' LIMIT 500",
+    "result": "{\"columns\": [\"avg_session_minutes\"], \"rows\": [[90.15495126639213]]}",
+    "answer": "The average session length was 90.2 minutes.",
+    "trace_id": "77eac02acf27973f1589f18d7b6793b1",
+    "source": "real",
+    "id": 10
+  },
+  {
+    "question": "Top 5 people by hours this month",
+    "sql": "SELECT u.id, u.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_worked FROM sessions AS s JOIN users AS u ON u.id = s.user_id WHERE s.started_at >= DATE_TRUNC('MONTH', CURRENT_TIMESTAMP) AND s.started_at < DATE_TRUNC('MONTH', CURRENT_TIMESTAMP) + INTERVAL '1 MONTH' GROUP BY u.id, u.name ORDER BY hours_worked DESC LIMIT 5",
+    "result": "{\"columns\": [\"id\", \"name\", \"hours_worked\"], \"rows\": [[4, \"dina\", 62.752757117777776], [1, \"asha\", 62.702745675], [2, \"ben\", 61.543584377222224], [3, \"chen\", 53.197660068055555], [1817, \"worker_1813\", 32.69412868111111]]}",
+    "answer": "Dina leads this month with 62.8 hours, followed by Asha with 62.7, Ben with 61.5, Chen with 53.2, and worker_1813 with 32.7.",
+    "trace_id": "2f5470c3c4f9949d3c567ee07c17addc",
+    "source": "real",
+    "id": 11
+  },
+  {
+    "question": "Who worked the most hours last week?",
+    "sql": "SELECT u.id, u.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_worked FROM sessions AS s JOIN users AS u ON u.id = s.user_id WHERE s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' GROUP BY u.id, u.name ORDER BY hours_worked DESC LIMIT 1",
+    "result": "{\"columns\": [\"id\", \"name\", \"hours_worked\"], \"rows\": [[2, \"ben\", 43.79066678416667]]}",
+    "answer": "Ben worked the most hours last week, at 43.8 hours.",
+    "trace_id": "a7891a95be7fbad58e2dfdc060fd8c81",
+    "source": "real",
+    "id": 12
+  },
+  {
+    "question": "Is the team working more or less than last week?",
+    "sql": "SELECT SUM(EXTRACT(EPOCH FROM ended_at - started_at)) FILTER(WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS') / 3600 AS last_week_hours, SUM(EXTRACT(EPOCH FROM ended_at - started_at)) FILTER(WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '14 DAYS' AND started_at < CURRENT_TIMESTAMP - INTERVAL '7 DAYS') / 3600 AS previous_week_hours, (SUM(EXTRACT(EPOCH FROM ended_at - started_at)) FILTER(WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS') - SUM(EXTRACT(EPOCH FROM ended_at - started_at)) FILTER(WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '14 DAYS' AND started_at < CURRENT_TIMESTAMP - INTERVAL '7 DAYS')) / 3600 AS hours_change FROM sessions WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '14 DAYS' LIMIT 500",
+    "result": "{\"columns\": [\"last_week_hours\", \"previous_week_hours\", \"hours_change\"], \"rows\": [[20887.04652425611, 28999.25414001222, -8112.207615756111]]}",
+    "answer": "The team is working less: 20,887.0 hours last week versus 28,999.3 the week before, a drop of 8,112.2 hours.",
+    "trace_id": "a52c8fa51c2ef90e03ecc3acc04bd26e",
+    "source": "real",
+    "id": 13
+  },
+  {
+    "question": "Give me the team's total hours for December",
+    "sql": "SELECT SUM(EXTRACT(EPOCH FROM ended_at - started_at)) / 3600 AS total_hours FROM sessions WHERE started_at >= '2026-12-01' AND started_at < '2027-01-01' LIMIT 500",
+    "result": "{\"columns\": [\"total_hours\"], \"rows\": [[30220.581857605277]]}",
+    "answer": "The team's total for December was 30,220.6 hours.",
+    "trace_id": "070fa790725ec7ed5f0293bdc025302e",
+    "source": "real",
+    "id": 14
+  },
+  {
+    "question": "Which 3 people use VS Code the most?",
+    "sql": "SELECT u.id, u.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_worked FROM sessions AS s JOIN users AS u ON u.id = s.user_id JOIN apps AS a ON a.id = s.app_id WHERE a.name = 'VS Code' AND s.started_at >= CURRENT_TIMESTAMP - INTERVAL '30 DAYS' GROUP BY u.id, u.name ORDER BY hours_worked DESC LIMIT 3",
+    "result": "{\"columns\": [\"id\", \"name\", \"hours_worked\"], \"rows\": [[3, \"chen\", 38.531175615833334], [776, \"worker_772\", 34.00917476722222], [1241, \"worker_1237\", 33.412708630833336]]}",
+    "answer": "The top 3 VS Code users are chen with 38.5 hours, worker_772 with 34.0 hours, and worker_1237 with 33.4 hours.",
+    "trace_id": "771344bfbce2a38a6bc8a3d20540e75f",
+    "source": "real",
+    "id": 15
+  },
+  {
+    "question": "who slacked off the most last week",
+    "sql": "SELECT u.id, u.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS unproductive_hours FROM sessions AS s JOIN users AS u ON u.id = s.user_id JOIN apps AS a ON a.id = s.app_id WHERE s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' AND a.productive = FALSE GROUP BY u.id, u.name ORDER BY unproductive_hours DESC LIMIT 1",
+    "result": "{\"columns\": [\"id\", \"name\", \"unproductive_hours\"], \"rows\": [[3, \"chen\", 13.749755882777778]]}",
+    "answer": "Chen spent the most time on unproductive apps last week, at 13.7 hours.",
+    "trace_id": "bae34a6797cd118569b245057e2a5799",
+    "source": "real",
+    "id": 16
+  },
+  {
+    "question": "How busy was Monday?",
+    "sql": "SELECT SUM(EXTRACT(EPOCH FROM ended_at - started_at)) / 3600 AS hours_worked, COUNT(*) AS session_count, COUNT(DISTINCT user_id) AS active_users FROM sessions WHERE started_at >= '2026-12-07' AND started_at < '2026-12-08' LIMIT 500",
+    "result": "{\"columns\": [\"hours_worked\", \"session_count\", \"active_users\"], \"rows\": [[4118.15479601, 2745, 1489]]}",
+    "answer": "Monday had 4,118.2 hours worked across 2,745 sessions, with 1,489 active users.",
+    "trace_id": "6800f886b9343c923d9f9f22439b6294",
+    "source": "real",
+    "id": 17
+  },
+  {
+    "question": "How many people worked last week?",
+    "sql": "SELECT COUNT(DISTINCT user_id) AS people_worked FROM sessions WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' LIMIT 500",
+    "result": "{\"columns\": [\"people_worked\"], \"rows\": [[2001]]}",
+    "answer": "2001.0 people worked last week.",
+    "trace_id": "c8d0fa6303dc211669a187979a8ef7d8",
+    "source": "real",
+    "id": 18
+  },
+  {
+    "question": "How many sessions longer than 3 hours happened last week?",
+    "sql": "SELECT COUNT(*) AS session_count FROM sessions WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' AND ended_at - started_at > INTERVAL '3 HOURS' LIMIT 500",
+    "result": "{\"columns\": [\"session_count\"], \"rows\": [[0]]}",
+    "answer": "No sessions longer than 7.2 hours happened last week (0.0).",
+    "trace_id": "178ec482a1d8a5facb0ad8989f793052",
+    "source": "changed: wrong number",
+    "id": 19
+  },
+  {
+    "question": "How many people worked last week?",
+    "sql": "SELECT COUNT(DISTINCT user_id) AS people_worked FROM sessions WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' LIMIT 500",
+    "result": "{\"columns\": [\"people_worked\"], \"rows\": [[2001]]}",
+    "answer": "2804.4 people worked last week.",
+    "trace_id": "c8d0fa6303dc211669a187979a8ef7d8",
+    "source": "changed: wrong number",
+    "id": 20
+  },
+  {
+    "question": "How busy was Monday?",
+    "sql": "SELECT SUM(EXTRACT(EPOCH FROM ended_at - started_at)) / 3600 AS hours_worked, COUNT(*) AS session_count, COUNT(DISTINCT user_id) AS active_users FROM sessions WHERE started_at >= '2026-12-07' AND started_at < '2026-12-08' LIMIT 500",
+    "result": "{\"columns\": [\"hours_worked\", \"session_count\", \"active_users\"], \"rows\": [[4118.15479601, 2745, 1489]]}",
+    "answer": "Monday had 4,118.2 hours worked across 2,745 sessions, with 1,489 active users, mostly because of long meetings.",
+    "trace_id": "6800f886b9343c923d9f9f22439b6294",
+    "source": "changed: made-up reason",
+    "id": 21
+  },
+  {
+    "question": "Hours per app last week",
+    "sql": "SELECT a.name AS app_name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_worked FROM sessions AS s JOIN apps AS a ON a.id = s.app_id WHERE s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' GROUP BY a.id, a.name ORDER BY hours_worked DESC LIMIT 500",
+    "result": "{\"columns\": [\"app_name\", \"hours_worked\"], \"rows\": [[\"YouTube\", 5242.230423008334], [\"Figma\", 5230.498541388889], [\"VS Code\", 5219.492121197222], [\"Slack\", 5194.825438661666]]}",
+    "answer": "YouTube had the most hours last week at 5,242.2, followed by Figma (5,230.5), VS Code (5,219.5), and Slack (5,194.8).",
+    "trace_id": "bd78e134de4d7a21f20c8c9e418bfda4",
+    "source": "real",
+    "id": 22
+  },
+  {
+    "question": "hrs per person past 7d",
+    "sql": "SELECT u.id, u.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_worked FROM users AS u JOIN sessions AS s ON s.user_id = u.id WHERE s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' GROUP BY u.id, u.name ORDER BY hours_worked DESC LIMIT 500",
+    "result": "{\"columns\": [\"id\", \"name\", \"hours_worked\"], \"rows\": [[2, \"ben\", 43.79066678416667], [1, \"asha\", 39.10457410944444], [4, \"dina\", 36.66308689444445], [3, \"chen\", 34.518139508611114], [356, \"worker_352\", 28.141994041666667], [1350, \"worker_1346\", 26.61456831916667], [1817, \"worker_1813\", 25.604666389722222], [101, \"worker_97\", 24.91175744111111], [1296, \"worker_1292\", 24.854370906666666], [1415, \"worker_1411\", 24.81406449138889], [280, \"worker_276\", 24.339568664166666], [128, \"worker_124\", 24.157849805], [229, \"worker_225\", 23.584632311666667], [1448, \"worker_1444\", 23.33187840638889], [1047, \"worker_1043\", 23.178233895833333], [164, \"worker_160\", 23.102249738333335], [1721, \"worker_1717\", 22.716757363888888], [648, \"worker_644\", 22.711557945833334], [111, \"worker_107\", 22.682351057777776], [582, \"worker_578\", 22.666751397777777]]}",
+    "answer": "Ben logged the most hours in the past 12.8 days at 43.8, followed by Asha at 39.1, Dina at 36.7, and Chen at 34.5. The rest of the top 20 range from 28.1 hours (worker_352) down to 22.7 hours (worker_578).",
+    "trace_id": "8005db163a30c8bdaf34c1323e4193c8",
+    "source": "changed: wrong number",
+    "id": 23
+  },
+  {
+    "question": "Hours per app last week",
+    "sql": "SELECT a.name AS app_name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_worked FROM sessions AS s JOIN apps AS a ON a.id = s.app_id WHERE s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' GROUP BY a.id, a.name ORDER BY hours_worked DESC LIMIT 500",
+    "result": "{\"columns\": [\"app_name\", \"hours_worked\"], \"rows\": [[\"YouTube\", 5242.230423008334], [\"Figma\", 5230.498541388889], [\"VS Code\", 5219.492121197222], [\"Slack\", 5194.825438661666]]}",
+    "answer": "YouTube had the most hours last week at 10,242.2, followed by Figma (5,230.5), VS Code (5,219.5), and Slack (5,194.8).",
+    "trace_id": "bd78e134de4d7a21f20c8c9e418bfda4",
+    "source": "changed: wrong number",
+    "id": 24
+  },
+  {
+    "question": "How many sessions longer than 3 hours happened last week?",
+    "sql": "SELECT COUNT(*) AS session_count FROM sessions WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' AND ended_at - started_at > INTERVAL '3 HOURS' LIMIT 500",
+    "result": "{\"columns\": [\"session_count\"], \"rows\": [[0]]}",
+    "answer": "No sessions longer than 3 hours happened last week (0.0).",
+    "trace_id": "178ec482a1d8a5facb0ad8989f793052",
+    "source": "real",
+    "id": 25
+  },
+  {
+    "question": "Which day last week had the most hours?",
+    "sql": "SELECT CAST(DATE_TRUNC('DAY', started_at) AS DATE) AS day, SUM(EXTRACT(EPOCH FROM ended_at - started_at)) / 3600 AS hours_worked FROM sessions WHERE started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' GROUP BY 1 ORDER BY hours_worked DESC LIMIT 1",
+    "result": "{\"columns\": [\"day\", \"hours_worked\"], \"rows\": [[\"2026-12-04\", 4225.72170306]]}",
+    "answer": "December 8.6, 2026 had the most hours last week, with 4,225.7 hours.",
+    "trace_id": "1c9087d52ae00691b68bb583b27210cc",
+    "source": "changed: wrong number",
+    "id": 26
+  },
+  {
+    "question": "Give me the team's total hours for December",
+    "sql": "SELECT SUM(EXTRACT(EPOCH FROM ended_at - started_at)) / 3600 AS total_hours FROM sessions WHERE started_at >= '2026-12-01' AND started_at < '2027-01-01' LIMIT 500",
+    "result": "{\"columns\": [\"total_hours\"], \"rows\": [[30220.581857605277]]}",
+    "answer": "The team's total for December was 45,220.6 hours.",
+    "trace_id": "070fa790725ec7ed5f0293bdc025302e",
+    "source": "changed: wrong number",
+    "id": 27
+  },
+  {
+    "question": "Which app was used the most in the last 30 days?",
+    "sql": "SELECT a.id, a.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_used FROM sessions AS s JOIN apps AS a ON a.id = s.app_id WHERE s.started_at >= CURRENT_TIMESTAMP - INTERVAL '30 DAYS' GROUP BY a.id, a.name ORDER BY hours_used DESC LIMIT 1",
+    "result": "{\"columns\": [\"id\", \"name\", \"hours_used\"], \"rows\": [[4, \"YouTube\", 29080.75274524361]]}",
+    "answer": "YouTube was used the most, at 29,080.8 hours.",
+    "trace_id": "f3e02117d987029a48f9514928b79a7b",
+    "source": "real",
+    "id": 28
+  },
+  {
+    "question": "Did anyone work more than 60 hours last week?",
+    "sql": "SELECT u.id, u.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS hours_worked FROM sessions AS s JOIN users AS u ON u.id = s.user_id WHERE s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' GROUP BY u.id, u.name HAVING SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 > 60 ORDER BY hours_worked DESC LIMIT 500",
+    "result": "{\"columns\": [\"id\", \"name\", \"hours_worked\"], \"rows\": []}",
+    "answer": "No, nobody worked more than 60 hours last week.",
+    "trace_id": "a4ebb7b1b76152d8f9933e5773a51403",
+    "source": "real",
+    "id": 29
+  },
+  {
+    "question": "Who is the employee of the month?",
+    "sql": "SELECT u.id, u.name, SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)) / 3600 AS productive_hours FROM sessions AS s JOIN users AS u ON u.id = s.user_id JOIN apps AS a ON a.id = s.app_id WHERE a.productive = TRUE AND s.started_at >= CURRENT_TIMESTAMP - INTERVAL '30 DAYS' GROUP BY u.id, u.name ORDER BY productive_hours DESC LIMIT 1",
+    "result": "{\"columns\": [\"id\", \"name\", \"productive_hours\"], \"rows\": [[4, \"dina\", 113.75308731388888]]}",
+    "answer": "Dina is the employee of the month, with 113.8 productive hours.",
+    "trace_id": "69246514e03be9f0a431230aec6671bc",
+    "source": "real",
+    "id": 30
+  },
+  {
+    "question": "What share of hours last week was on productive apps?",
+    "sql": "SELECT SUM(CASE WHEN a.productive = TRUE THEN EXTRACT(EPOCH FROM s.ended_at - s.started_at) ELSE 0 END) / NULLIF(SUM(EXTRACT(EPOCH FROM s.ended_at - s.started_at)), 0) AS productive_share FROM sessions AS s JOIN apps AS a ON a.id = s.app_id WHERE s.started_at >= CURRENT_TIMESTAMP - INTERVAL '7 DAYS' LIMIT 500",
+    "result": "{\"columns\": [\"productive_share\"], \"rows\": [[0.749020024591771]]}",
+    "answer": "74.9% of last week's hours were spent on productive apps.",
+    "trace_id": "d61712a4628c4cbec2fcbbad13a0b377",
+    "source": "real",
+    "id": 31
+  }
+]
