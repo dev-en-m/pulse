@@ -1,4 +1,5 @@
 """The web chat. It forwards the user's token to the Pulse MCP server."""
+import os
 from pathlib import Path
 from fastapi import FastAPI, Header
 from fastapi.responses import HTMLResponse
@@ -7,7 +8,7 @@ from fastapi import FastAPI, Header, HTTPException
 from mcp.shared.exceptions import MCPError
 from pydantic import BaseModel
 
-MCP_URL = "http://localhost:8001/mcp"
+MCP_URL = os.getenv("PULSE_MCP_URL", "http://localhost:8001/mcp")
 app = FastAPI()
 
 class Question(BaseModel):
