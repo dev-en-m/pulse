@@ -4,6 +4,7 @@ from datetime import date
 from langfuse import get_client, observe
 from charts import choose_chart
 from llm import ask_llm
+from router_prompts import ROUTER_PROMPTS
 
 MAX_CALLS = 3
 
@@ -24,11 +25,7 @@ class CallBudget:
         return await ask_llm(system, user, name=f"llm {self.used}: {name}")
 
 
-ROUTE_PROMPT = """You sort questions for a workforce analytics app.
-Reply with exactly one word:
-data   - the question asks about hours, people, apps or sessions
-help   - the question asks what the app can do
-refuse - anything else"""
+ROUTE_PROMPT = ROUTER_PROMPTS["v2"]  # the latest frozen router prompt
 
 ROUTES = {"data", "help", "refuse"}
 
