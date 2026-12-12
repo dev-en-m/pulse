@@ -1,11 +1,10 @@
-"""Pulse in Slack: each direct message goes to the same ask_data tool as the web page and Claude."""
-import asyncio, os
-from slack_bolt.adapter.socket_mode.async_handler import AsyncSocketModeHandler
+"""Pulse in Slack: each user asks with their own Pulse sign-in, through the same ask_data tool."""
+import os
 from slack_bolt.async_app import AsyncApp
+import oauth
 from pulse_client import PulseError, ask_pulse
 
 app = AsyncApp(token=os.environ["SLACK_BOT_TOKEN"])
-DEV_TOKEN = os.environ["PULSE_DEV_TOKEN"]  # FAKE: one token for every Slack user. Replaced by per-user sign-in next.
 
 def format_reply(result: dict) -> str:
     """The answer first. A small table only when there is more than one row."""
@@ -29,15 +28,15 @@ async def answer(event, say, client):
     if event.get("subtype") or event.get("bot_id") or event.get("channel_type") != "im":
         return
     thread = event.get("thread_ts") or event["ts"]
+    try:
+        token = await oauth.user_token(event["user"])  # this Slack user's own Pulse sign-in
+    except oauth.NotConnected as reason:
+        link = oauth.start_link(event["user"])
+        await say(text=f"{reason} <{link}|Sign in to Pulse> (the link works once, for 10 minutes).", thread_ts=thread)
+        return
     placeholder = await say(text="Looking that up…", thread_ts=thread)  # Pulse takes ~9 s: show life at once
     try:
-        text = format_reply(await ask_pulse(event.get("text", ""), DEV_TOKEN))
+        text = format_reply(await ask_pulse(event.get("text", ""), token))
     except PulseError as error:
         text = f":warning: Pulse could not answer: {error}"
     await client.chat_update(channel=event["channel"], ts=placeholder["ts"], text=text)
-
-async def main() -> None:
-    await AsyncSocketModeHandler(app, os.environ["SLACK_APP_TOKEN"]).start_async()
-
-if __name__ == "__main__":
-    asyncio.run(main())
